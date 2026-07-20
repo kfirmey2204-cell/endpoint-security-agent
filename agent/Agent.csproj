@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>EndpointAgent</RootNamespace>
+    <AssemblyName>endpoint-agent</AssemblyName>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <!--
+    Deliberately zero <PackageReference> entries. Everything used here
+    (System.Diagnostics, System.IO.FileSystemWatcher, System.Net.Http.Json,
+    System.Net.NetworkInformation, System.Text.Json) ships in the shared
+    framework as of .NET 8 - no NuGet restore is required to build this
+    project. See README for why that matters given where this was authored.
+  -->
+
+  <ItemGroup>
+    <None Include="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

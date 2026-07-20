@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Endpoint Security Dashboard</title>
+<style>
+  body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; margin: 2rem; background: #0f1117; color: #e6e6e6; }
+  h1 { font-size: 1.3rem; margin-bottom: 0.25rem; }
+  .sub { color: #9098a8; margin-bottom: 1.5rem; font-size: 0.9rem; }
+  .controls { margin-bottom: 1rem; display: flex; gap: 0.75rem; align-items: center; }
+  select, input { background: #1a1d27; color: #e6e6e6; border: 1px solid #333844; border-radius: 6px; padding: 0.35rem 0.6rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid #232733; }
+  th { color: #9098a8; font-weight: 600; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.03em; }
+  .sev-High { color: #ff6b6b; font-weight: 600; }
+  .sev-Medium { color: #ffd166; font-weight: 600; }
+  .sev-Low { color: #6bcB77; font-weight: 600; }
+  .empty { color: #9098a8; padding: 2rem 0; text-align: center; }
+  .refresh { color: #6b7280; font-size: 0.75rem; }
+</style>
+</head>
+<body>
+  <h1>Endpoint Security Dashboard</h1>
+  <div class="sub">Alerts reported by endpoint-agent instances, via the central API. Auto-refreshes every 10s.</div>
+
+  <div class="controls">
+    <label>Host: <input id="hostFilter" placeholder="all hosts" /></label>
+    <label>Severity:
+      <select id="severityFilter">
+        <option value="">all</option>
+        <option value="High">High</option>
+        <option value="Medium">Medium</option>
+        <option value="Low">Low</option>
+      </select>
+    </label>
+    <span class="refresh" id="lastRefresh"></span>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Occurred</th><th>Host</th><th>Type</th><th>Severity</th><th>Details</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div class="empty" id="emptyState" style="display:none;">No alerts yet.</div>
+
+<script>
+async function loadAlerts() {
+  const host = document.getElementById('hostFilter').value.trim();
+  const severity = document.getElementById('severityFilter').value;
+  const params = new URLSearchParams({ limit: '200' });
+  if (host) params.set('hostId', host);
+  if (severity) params.set('severity', severity);
+
+  const res = await fetch('/api/alerts?' + params.toString());
+  if (!res.ok) return;
+  const alerts = await res.json();
+
+  const rows = document.getElementById('rows');
+  const emptyState = document.getElementById('emptyState');
+  rows.innerHTML = '';
+
+  if (alerts.length === 0) {
+    emptyState.style.display = 'block';
+  } else {
+    emptyState.style.display = 'none';
+    for (const a of alerts) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${new Date(a.occurredAt).toLocaleString()}</td>
+        <td>${escapeHtml(a.hostId)}</td>
+        <td>${escapeHtml(a.alertType)}</td>
+        <td class="sev-${a.severity}">${escapeHtml(a.severity)}</td>
+        <td>${escapeHtml(a.details)}</td>
+      `;
+      rows.appendChild(tr);
+    }
+  }
+
+  document.getElementById('lastRefresh').textContent =
+    'last refreshed ' + new Date().toLocaleTimeString();
+}
+
+function escapeHtml(s) {
+  const div = document.createElement('div');
+  div.textContent = s ?? '';
+  return div.innerHTML;
+}
+
+document.getElementById('hostFilter').addEventListener('change', loadAlerts);
+document.getElementById('severityFilter').addEventListener('change', loadAlerts);
+
+loadAlerts();
+setInterval(loadAlerts, 10000);
+</script>
+</body>
+</html>

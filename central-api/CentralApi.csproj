@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>CentralApi</RootNamespace>
+    <AssemblyName>central-api</AssemblyName>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <!--
+    One external dependency: Npgsql, for talking to the same Postgres
+    instance the rest of this portfolio uses. Everything else (ASP.NET
+    Core minimal APIs, static file serving for the dashboard) ships in the
+    SDK. `dotnet restore` needs real internet access for this one package -
+    see README.
+  -->
+  <ItemGroup>
+    <PackageReference Include="Npgsql" Version="8.0.5" />
+  </ItemGroup>
+
+</Project>
